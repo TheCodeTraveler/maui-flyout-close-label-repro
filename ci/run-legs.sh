@@ -20,7 +20,7 @@ for mode in bug control fix; do
 
     waited=0
     while [ "$waited" -lt 120 ]; do
-        adb logcat -d -s FlyoutLabelRepro:I | grep -q -E 'C12_RESULT|C12_ERROR' && break
+        adb logcat -d -s FlyoutLabelRepro:I | grep -q -E 'FLYOUT_RESULT|FLYOUT_ERROR' && break
         sleep 2
         waited=$((waited + 2))
     done

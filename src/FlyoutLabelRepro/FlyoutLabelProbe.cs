@@ -50,11 +50,11 @@ public static class FlyoutLabelProbe
 		}
 		catch (Exception exception)
 		{
-			Log.Error(logTag, "C12_ERROR " + exception);
+			Log.Error(logTag, "FLYOUT_ERROR " + exception);
 		}
 	}
 
-	static void Report(Dictionary<string, object?> result) => Log.Info(logTag, "C12_RESULT " + JsonSerializer.Serialize(result));
+	static void Report(Dictionary<string, object?> result) => Log.Info(logTag, "FLYOUT_RESULT " + JsonSerializer.Serialize(result));
 
 	static async Task<bool> WaitForDrawerToOpenAsync(DrawerLayout drawer)
 	{

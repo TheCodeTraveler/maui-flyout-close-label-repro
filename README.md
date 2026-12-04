@@ -28,7 +28,7 @@ dotnet build src/FlyoutLabelRepro -c Debug && bash ci/run-legs.sh && python3 -I 
 
 ## Legs
 
-One minimal Shell app (`Flyout` behavior, two items). `FlyoutLabelProbe` finds the Shell toolbar and `DrawerLayout` at startup, optionally opens the flyout, and logs one `C12_RESULT` JSON line with the toolbar's `NavigationContentDescription`. `ci/run-legs.sh` starts the app once per leg with `--es mode <leg>`; `ci/assert-results.py` checks each marker.
+One minimal Shell app (`Flyout` behavior, two items). `FlyoutLabelProbe` finds the Shell toolbar and `DrawerLayout` at startup, optionally opens the flyout, and logs one `FLYOUT_RESULT` JSON line with the toolbar's `NavigationContentDescription`. `ci/run-legs.sh` starts the app once per leg with `--es mode <leg>`; `ci/assert-results.py` checks each marker.
 
 | Leg | What it does | Passes when |
 |---|---|---|
@@ -40,7 +40,7 @@ A missing marker, an app error or a flyout that did not open fails the leg, so n
 
 The `fix` leg is a workaround from user code, not a fix of the cause. Apps cannot change the string Shell passes to the toggle.
 
-TalkBack is not tested. `DrawerLayout` marks the content view (which holds the toolbar) as not important for accessibility while a drawer is open, so TalkBack may rarely or never speak the label. UI automation and other accessibility services that read the node tree do see it.
+TalkBack is not tested. `DrawerLayout` marks the content view (which holds the toolbar) as not important for accessibility while a drawer is open, so TalkBack may rarely or never speak the label. UI automation that also reads views not important for accessibility, such as `uiautomator dump` (the uiautomator column of the job summary), sees it.
 
 ## Root cause and recommended fix
 

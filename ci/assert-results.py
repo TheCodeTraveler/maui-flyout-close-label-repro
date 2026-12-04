@@ -21,12 +21,12 @@ def read_marker(folder):
     if not os.path.exists(path):
         return None, "no repro.txt (the leg did not run)"
     text = open(path, encoding="utf-8", errors="replace").read()
-    errors = re.findall(r"C12_ERROR (.*)", text)
+    errors = re.findall(r"FLYOUT_ERROR (.*)", text)
     if errors:
         return None, "app error: " + errors[0][:200]
-    match = re.search(r"C12_RESULT (\{.*\})", text)
+    match = re.search(r"FLYOUT_RESULT (\{.*\})", text)
     if not match:
-        return None, "marker line C12_RESULT missing"
+        return None, "marker line FLYOUT_RESULT missing"
     return json.loads(match.group(1)), None
 
 
@@ -57,7 +57,7 @@ def main(results_folder):
 
     verdict = "All legs as expected: the bug is shown and the control and fix legs are clean." if not failures else f"{failures} leg(s) not as expected."
     summary = "\n".join([
-        "## C12 flyout close label",
+        "## Shell flyout close label",
         "",
         "The bug leg passes only when the toolbar's navigation description is `OK` with the flyout open. Control and fix legs pass only when clean.",
         "",

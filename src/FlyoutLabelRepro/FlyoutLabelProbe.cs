@@ -1,5 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Android.Util;
 using AndroidX.Core.View;
 using AndroidX.DrawerLayout.Widget;
@@ -24,7 +28,7 @@ public static class FlyoutLabelProbe
 
 			if (mode is ReproMode.Fix)
 			{
-				// Registered after Shell's own toggle, so it runs after the toggle and wins
+				// DrawerLayout notifies the newest listener first, so Shell's toggle runs after this one; posting the label defers it until the toggle has set "OK"
 				drawer.AddDrawerListener(new CloseLabelListener(toolbar));
 			}
 
@@ -111,7 +115,7 @@ public static class FlyoutLabelProbe
 
 	sealed class CloseLabelListener(AToolbar toolbar) : Java.Lang.Object, DrawerLayout.IDrawerListener
 	{
-		public void OnDrawerOpened(Android.Views.View drawerView) => toolbar.NavigationContentDescription = fixedCloseLabel;
+		public void OnDrawerOpened(Android.Views.View drawerView) => toolbar.Post(() => toolbar.NavigationContentDescription = fixedCloseLabel);
 
 		public void OnDrawerClosed(Android.Views.View drawerView)
 		{

@@ -20,7 +20,7 @@ for mode in bug control fix; do
 
     waited=0
     while [ "$waited" -lt 120 ]; do
-        adb logcat -d -s FlyoutLabelRepro:I FlyoutLabelRepro:E | grep -q -E 'C12_RESULT|C12_ERROR' && break
+        adb logcat -d -s FlyoutLabelRepro:I | grep -q -E 'C12_RESULT|C12_ERROR' && break
         sleep 2
         waited=$((waited + 2))
     done
@@ -31,7 +31,7 @@ for mode in bug control fix; do
     adb pull "/sdcard/ui-$mode.xml" "$folder/ui.xml" >> "$folder/uiautomator.txt" 2>&1
 
     adb logcat -d > "$folder/logcat.txt"
-    adb logcat -d -s FlyoutLabelRepro:I FlyoutLabelRepro:E > "$folder/repro.txt"
+    adb logcat -d -s FlyoutLabelRepro:I > "$folder/repro.txt"
     adb shell am force-stop "$package"
 done
 exit 0

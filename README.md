@@ -7,12 +7,11 @@ Upstream issue: (to be filed)
 
 ## Repro
 
-Needs the .NET 11 SDK (`global.json`) and the `maui-android` workload, plus an Android emulator or device.
+Needs the .NET 11 SDK (`global.json`) and the `maui-android` workload, plus an x86_64 Android emulator (the project pins `RuntimeIdentifier` `android-x64`; for an arm64 emulator or device add `-p:RuntimeIdentifier=android-arm64` to the build) and GNU `timeout` (macOS: `brew install coreutils`).
 
 ```bash
-dotnet build src/FlyoutLabelRepro -c Debug
-bash ci/run-legs.sh      # with an emulator running; writes artifacts/legs/<leg>/
-python3 -I ci/assert-results.py artifacts
+# with an emulator running; run-legs.sh writes artifacts/legs/<leg>/
+dotnet build src/FlyoutLabelRepro -c Debug && bash ci/run-legs.sh && python3 -I ci/assert-results.py artifacts
 ```
 
 ## Observed vs expected
@@ -35,7 +34,7 @@ One minimal Shell app (`Flyout` behavior, two items). `FlyoutLabelProbe` finds t
 |---|---|---|
 | `bug` | Opens the flyout | the flyout is open and the description is `OK` |
 | `control` | Leaves the flyout closed | the description is `Open navigation drawer` |
-| `fix` | Opens the flyout after adding a `DrawerLayout` listener that sets `Close navigation drawer` | the flyout is open and the description is `Close navigation drawer` |
+| `fix` | Opens the flyout after adding a `DrawerLayout` listener that posts `Close navigation drawer` to the toolbar once the drawer opens (Shell's own listener runs after it and sets `OK` first, so the post defers the label) | the flyout is open and the description is `Close navigation drawer` |
 
 A missing marker, an app error or a flyout that did not open fails the leg, so nothing passes without running. The workflow is green only when the bug is shown and the control and fix legs are clean. The job summary lists expected against observed per leg. The `uiautomator` column in it is informational: it lists the toolbar `ImageButton` labels from `uiautomator dump`, the tree UI automation tools read.
 

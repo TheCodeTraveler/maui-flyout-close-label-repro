@@ -1,5 +1,6 @@
 """Compares each leg's marker line with its expectation and writes a job summary. Exit 1 unless every leg is as expected."""
 import json
+from collections import namedtuple
 import os
 import re
 import sys
@@ -8,11 +9,12 @@ import xml.etree.ElementTree as ET
 OPEN_LABEL = "Open navigation drawer"
 CLOSE_LABEL = "Close navigation drawer"
 
+Leg = namedtuple("Leg", "name what expected_open expected_description")
+
 LEGS = [
-    # name, what the leg is, expected drawerOpen, expected description
-    ("bug", "Flyout open, Shell's own toggle", True, "OK"),
-    ("control", "Flyout closed", False, OPEN_LABEL),
-    ("fix", "Flyout open, listener sets the label", True, CLOSE_LABEL),
+    Leg("bug", "Flyout open, Shell's own toggle", True, "OK"),
+    Leg("control", "Flyout closed", False, OPEN_LABEL),
+    Leg("fix", "Flyout open, listener sets the label", True, CLOSE_LABEL),
 ]
 
 
@@ -48,7 +50,7 @@ def main(results_folder):
         if marker is None:
             observed, status = problem, "FAIL"
         else:
-            good = marker.get("drawerOpen") is expected_open and marker.get("description") == expected_description
+            good = marker.get("mode") == name and marker.get("drawerOpen") is expected_open and marker.get("description") == expected_description
             observed = f'drawerOpen={marker.get("drawerOpen")}, description="{marker.get("description")}" (API {marker.get("apiLevel")})'
             status = "PASS" if good else "FAIL"
         failures += status == "FAIL"

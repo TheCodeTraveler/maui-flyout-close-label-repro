@@ -32,13 +32,17 @@ public static class FlyoutLabelProbe
 				drawer.AddDrawerListener(new CloseLabelListener(toolbar));
 			}
 
+			// A late startup UpdateLeftBarButtonItem rewrites the label
+			await Task.Delay(settleDelay);
+
 			var drawerIsOpen = false;
 			if (mode is not ReproMode.Control)
 			{
 				openFlyout();
 				drawerIsOpen = await WaitForDrawerToOpenAsync(drawer);
-				await Task.Delay(settleDelay);
 			}
+
+			await Task.Delay(settleDelay);
 
 			Report(new Dictionary<string, object?>
 			{

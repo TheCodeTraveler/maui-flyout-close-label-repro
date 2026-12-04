@@ -3,7 +3,9 @@
 set -u -o pipefail
 
 package=com.example.flyoutlabelrepro
-apk=$(find src/FlyoutLabelRepro/bin -name '*-Signed.apk' | head -1)
+# After an arm64 build both apks exist, so the x64 one is picked explicitly
+apk=$(find src/FlyoutLabelRepro/bin -name '*-Signed.apk' -path '*android-x64*' | head -1)
+[ -n "$apk" ] || apk=$(find src/FlyoutLabelRepro/bin -name '*-Signed.apk' | head -1)
 [ -n "$apk" ] || { echo "No signed apk found under src/FlyoutLabelRepro/bin."; exit 1; }
 mkdir -p artifacts/legs
 
@@ -20,7 +22,8 @@ for mode in bug control fix; do
 
     waited=0
     while [ "$waited" -lt 120 ]; do
-        adb logcat -d -s FlyoutLabelRepro:I | grep -q -E 'FLYOUT_RESULT|FLYOUT_ERROR' && break
+        adb logcat -d -s FlyoutLabelRepro:I > "$folder/poll.txt" 2>&1
+        grep -q -E 'FLYOUT_RESULT|FLYOUT_ERROR' "$folder/poll.txt" && break
         sleep 2
         waited=$((waited + 2))
     done

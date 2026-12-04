@@ -7,7 +7,10 @@ Upstream issue: (to be filed)
 
 ## Repro
 
-Needs the .NET 11 SDK (`global.json`) and the `maui-android` workload, plus an x86_64 Android emulator (the project pins `RuntimeIdentifier` `android-x64`; for an arm64 emulator or device add `-p:RuntimeIdentifier=android-arm64` to the build) and GNU `timeout` (macOS: `brew install coreutils`).
+Needs:
+- the .NET 11 SDK (`global.json`) and the `maui-android` workload
+- a running x86_64 Android emulator (for an arm64 emulator or a device, add `-p:RuntimeIdentifier=android-arm64` to the build, after cleaning `bin/`)
+- `adb` on `PATH`, and GNU `timeout` (macOS: `brew install coreutils`)
 
 ```bash
 # with an emulator running; run-legs.sh writes artifacts/legs/<leg>/
@@ -34,7 +37,7 @@ One minimal Shell app (`Flyout` behavior, two items). `FlyoutLabelProbe` finds t
 |---|---|---|
 | `bug` | Opens the flyout | the flyout is open and the description is `OK` |
 | `control` | Leaves the flyout closed | the description is `Open navigation drawer` |
-| `fix` | Opens the flyout after adding a `DrawerLayout` listener that posts `Close navigation drawer` to the toolbar once the drawer opens (Shell's own listener runs after it and sets `OK` first, so the post defers the label) | the flyout is open and the description is `Close navigation drawer` |
+| `fix` | Opens the flyout after adding a `DrawerLayout` listener. `DrawerLayout` notifies Shell's toggle after this listener, so the listener posts `Close navigation drawer` to run after the toggle sets `OK` | the flyout is open and the description is `Close navigation drawer` |
 
 A missing marker, an app error or a flyout that did not open fails the leg, so nothing passes without running. The workflow is green only when the bug is shown and the control and fix legs are clean. The job summary lists expected against observed per leg. The `uiautomator` column in it is informational: it lists the toolbar `ImageButton` labels from `uiautomator dump`, the tree UI automation tools read.
 
@@ -44,7 +47,7 @@ TalkBack is not tested. `DrawerLayout` marks the content view (which holds the t
 
 ## Root cause and recommended fix
 
-`src/Controls/src/Core/Compatibility/Handlers/Shell/Android/ShellToolbarTracker.cs` builds the toggle with `Resource.String.nav_app_bar_open_drawer_description` for the open label and `R.String.Ok` (`android.R.string.ok`) for the close label. The line comes from Xamarin.Forms and has not changed since MAUI's first version of the file. MAUI 11's new `ShellHandler` still creates this tracker, so 11.0.10 and `main` are affected. AndroidX has no close-drawer string.
+`src/Controls/src/Core/Compatibility/Handlers/Shell/Android/ShellToolbarTracker.cs` builds the toggle (permalinks: [line 433](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Controls/src/Core/Compatibility/Handlers/Shell/Android/ShellToolbarTracker.cs#L433) for the close label, [line 604](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Controls/src/Core/Compatibility/Handlers/Shell/Android/ShellToolbarTracker.cs#L604) for the toggle listener, at tag `11.0.10`) with `Resource.String.nav_app_bar_open_drawer_description` for the open label and `R.String.Ok` (`android.R.string.ok`) for the close label. The line comes from Xamarin.Forms and has not changed since MAUI's first version of the file. MAUI 11's new `ShellHandler` still creates this tracker, so 11.0.10 and `main` are affected. AndroidX Navigation UI, which supplies the open label, has no close-drawer string.
 
 Recommended fix: add a localized string resource such as `Close navigation drawer` to MAUI's Android resources and pass it as `closeDrawerContentDescRes`.
 

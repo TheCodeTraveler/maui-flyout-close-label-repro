@@ -7,8 +7,9 @@ on:
         inputs:
             api-level:
                 description: Android API level of the emulator
-                type: number
-                default: 36
+                type: choice
+                options: ['34', '35', '36']
+                default: '36'
 
 permissions:
     contents: read
@@ -117,6 +118,7 @@ jobs:
                     script: bash ci/run-legs.sh
 
             -   name: Assert every leg is as expected
+                if: ${{ !cancelled() }}
                 run: python3 -I ci/assert-results.py artifacts
 
             -   name: Run upload of results

@@ -3,7 +3,7 @@
 On Android, a .NET MAUI Shell flyout's navigation button (the hamburger) gets the accessibility label `OK` while the flyout is open, instead of a "close" label. The label comes from `android.R.string.ok`, which `ShellToolbarTracker` passes as the `ActionBarDrawerToggle` close description.
 
 CI: [run 47392294677](https://github.com/TheCodeTraveler/maui-flyout-close-label-repro/actions/runs/47392294677)
-Upstream issue: (to be filed)
+Upstream issue: [dotnet/maui#41304](https://github.com/dotnet/maui/issues/41304)
 
 ## Repro
 
